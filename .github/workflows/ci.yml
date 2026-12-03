@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run HTML & structure tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Validate embedded JavaScript syntax
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const html = fs.readFileSync("index.html", "utf8");
+            const matches = [...html.matchAll(/<script(?:\s+[^>]*)?>([\s\S]*?)<\/script>/gi)];
+            if (matches.length === 0) throw new Error("No <script> blocks found in index.html");
+            matches.forEach((m, idx) => {
+              const code = m[1].trim();
+              if (!code) return;
+              const tmp = `/tmp/inline-script-${idx}.js`;
+              fs.writeFileSync(tmp, code, "utf8");
+              execFileSync(process.execPath, ["--check", tmp], { stdio: "inherit" });
+            });
+            console.log(`Checked ${matches.length} script block(s) successfully.`);
+          '
