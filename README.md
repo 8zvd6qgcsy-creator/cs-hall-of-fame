@@ -8,3 +8,8 @@
 
 数据来源：HLTV 榜单、Steam 官方 Major 贴纸、csdailygame。
 本项目仅供学习与个人娱乐，选手与战队相关权利归各自所有者。
+
+## 在线试玩 / 本地运行
+
+- 在线试玩：通过本仓库的 GitHub Pages 部署访问（见仓库右侧 Deployments 中的 github-pages 环境）。
+- 本地运行：克隆或下载本仓库后，直接用浏览器打开根目录的 `index.html` 即可游玩，无需安装依赖，也无需联网。
